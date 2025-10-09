@@ -1,6 +1,6 @@
 # Deployment Guide
 
-This guide covers different deployment options for the Notion to GitHub Sync Service.
+This guide covers different deployment options for the CyberSec-Toolkit-Sync-Service.
 
 ## 🚀 Quick Start
 
@@ -39,15 +39,15 @@ Choose one of the deployment options below.
 
 ```bash
 # Build image
-docker build -t notion-github-sync .
+docker build -t cybersec-toolkit-sync .
 
 # Run container
 docker run -d \
-  --name notion-github-sync \
+  --name cybersec-toolkit-sync \
   --env-file .env \
   --restart unless-stopped \
   -v $(pwd)/logs:/app/logs \
-  notion-github-sync
+  cybersec-toolkit-sync
 ```
 
 ### Docker Compose
@@ -69,9 +69,9 @@ docker-compose down
 # docker-compose.prod.yml
 version: '3.8'
 services:
-  notion-github-sync:
-    image: your-registry/notion-github-sync:latest
-    container_name: notion-github-sync-prod
+  cybersec-toolkit-sync:
+    image: your-registry/cybersec-toolkit-sync:latest
+    container_name: cybersec-toolkit-sync-prod
     restart: unless-stopped
     environment:
       - NODE_ENV=production
@@ -98,7 +98,7 @@ services:
 npm install -g pm2
 
 # Start application
-pm2 start src/index.js --name "notion-github-sync"
+pm2 start src/index.js --name "cybersec-toolkit-sync"
 
 # Save PM2 configuration
 pm2 save
@@ -114,20 +114,20 @@ pm2 monit
 
 1. **Create service file**:
 ```ini
-# /etc/systemd/system/notion-github-sync.service
+# /etc/systemd/system/cybersec-toolkit-sync.service
 [Unit]
-Description=Notion to GitHub Sync Service
+Description=CyberSec Toolkit Sync Service
 After=network.target
 
 [Service]
 Type=simple
-User=notion-sync
-WorkingDirectory=/opt/notion-github-sync
+User=cybersec-sync
+WorkingDirectory=/opt/cybersec-toolkit-sync
 ExecStart=/usr/bin/node src/index.js
 Restart=always
 RestartSec=10
 Environment=NODE_ENV=production
-EnvironmentFile=/opt/notion-github-sync/.env
+EnvironmentFile=/opt/cybersec-toolkit-sync/.env
 
 [Install]
 WantedBy=multi-user.target
@@ -136,9 +136,9 @@ WantedBy=multi-user.target
 2. **Enable and start service**:
 ```bash
 sudo systemctl daemon-reload
-sudo systemctl enable notion-github-sync
-sudo systemctl start notion-github-sync
-sudo systemctl status notion-github-sync
+sudo systemctl enable cybersec-toolkit-sync
+sudo systemctl start cybersec-toolkit-sync
+sudo systemctl status cybersec-toolkit-sync
 ```
 
 ## 🔧 Configuration Management
@@ -154,7 +154,7 @@ sudo systemctl status notion-github-sync
 | `GITHUB_REPO_NAME` | GitHub repository name | Yes | - |
 | `GITHUB_BRANCH` | Target branch | No | `main` |
 | `SYNC_INTERVAL_MINUTES` | Sync interval in minutes | No | `60` |
-| `DOCS_FOLDER_PATH` | Target folder path | No | `docs/documentation` |
+| `DOCS_FOLDER_PATH` | Target folder path | No | `docs/` |
 | `LOG_LEVEL` | Logging level | No | `info` |
 
 ### Secrets Management
@@ -163,12 +163,12 @@ sudo systemctl status notion-github-sync
 ```bash
 # Store secrets
 aws ssm put-parameter \
-  --name "/notion-github-sync/notion-api-key" \
+  --name "/cybersec-toolkit-sync/notion-api-key" \
   --value "your-notion-key" \
   --type "SecureString"
 
 aws ssm put-parameter \
-  --name "/notion-github-sync/github-token" \
+  --name "/cybersec-toolkit-sync/github-token" \
   --value "your-github-token" \
   --type "SecureString"
 ```
@@ -176,7 +176,7 @@ aws ssm put-parameter \
 #### HashiCorp Vault
 ```bash
 # Store secrets
-vault kv put secret/notion-github-sync \
+vault kv put secret/cybersec-toolkit-sync \
   notion_api_key="your-notion-key" \
   github_token="your-github-token"
 ```
@@ -192,7 +192,7 @@ The service includes built-in health checks:
 curl -f http://localhost:3000/health || exit 1
 
 # Docker health check
-docker inspect --format='{{.State.Health.Status}}' notion-github-sync
+docker inspect --format='{{.State.Health.Status}}' cybersec-toolkit-sync
 ```
 
 ### Log Monitoring
@@ -202,10 +202,10 @@ docker inspect --format='{{.State.Health.Status}}' notion-github-sync
 tail -f logs/sync-service.log
 
 # Docker logs
-docker logs -f notion-github-sync
+docker logs -f cybersec-toolkit-sync
 
 # PM2 logs
-pm2 logs notion-github-sync
+pm2 logs cybersec-toolkit-sync
 ```
 
 ### Metrics Collection
@@ -223,11 +223,11 @@ For production deployments, consider adding:
 
 ```dockerfile
 # Use non-root user
-USER notion-sync
+USER cybersec-sync
 
 # Scan for vulnerabilities
 docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-  aquasec/trivy image notion-github-sync:latest
+  aquasec/trivy image cybersec-toolkit-sync:latest
 ```
 
 ### Network Security
@@ -257,6 +257,7 @@ docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
    - Test connections manually
    - Check API rate limits
    - Verify repository permissions
+   - Check for fast-forward conflicts (now automatically resolved)
 
 3. **High resource usage**
    - Adjust sync interval
@@ -272,7 +273,7 @@ LOG_LEVEL=debug npm start
 # Docker debug
 docker run -it --env-file .env \
   -e LOG_LEVEL=debug \
-  notion-github-sync
+  cybersec-toolkit-sync
 ```
 
 ### Recovery Procedures
@@ -280,10 +281,10 @@ docker run -it --env-file .env \
 1. **Service Recovery**:
 ```bash
 # Restart service
-pm2 restart notion-github-sync
+pm2 restart cybersec-toolkit-sync
 
 # Docker restart
-docker restart notion-github-sync
+docker restart cybersec-toolkit-sync
 ```
 
 2. **Data Recovery**:
@@ -302,8 +303,8 @@ For high-volume scenarios:
 # docker-compose.scale.yml
 version: '3.8'
 services:
-  notion-github-sync:
-    image: notion-github-sync:latest
+  cybersec-toolkit-sync:
+    image: cybersec-toolkit-sync:latest
     deploy:
       replicas: 3
       update_config:

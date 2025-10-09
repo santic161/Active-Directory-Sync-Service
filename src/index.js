@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 
 /**
- * Notion to GitHub Sync Service
+ * CyberSec Toolkit Sync Service
  * 
- * This service automatically syncs data from Notion database to GitHub repository.
- * It fetches data from Notion, converts it to CSV and Markdown files, and pushes
- * them to the specified GitHub repository.
+ * This service automatically syncs cybersecurity tools and commands data from Notion database 
+ * to GitHub repository. It fetches data from Notion, converts it to CSV and Markdown files, 
+ * and pushes them to the specified GitHub repository.
  * 
- * @author Your Name
+ * @author Santino
  * @version 1.0.0
  */
 
@@ -25,7 +25,7 @@ dotenv.config();
 /**
  * Main application class
  */
-class NotionGitHubSyncApp {
+class CyberSecToolkitSyncApp {
   constructor() {
     this.notionService = null;
     this.githubService = null;
@@ -39,7 +39,7 @@ class NotionGitHubSyncApp {
    */
   async initialize() {
     try {
-      logger.info('🚀 Initializing Notion to GitHub Sync Service...');
+      logger.info('🚀 Initializing CyberSec Toolkit Sync Service...');
 
       // Validate environment variables
       this.validateEnvironment();
@@ -152,7 +152,7 @@ class NotionGitHubSyncApp {
 }
 
 // Start the application
-const app = new NotionGitHubSyncApp();
+const app = new CyberSecToolkitSyncApp();
 app.start().catch(error => {
   logger.error('💥 Fatal error:', error);
   process.exit(1);

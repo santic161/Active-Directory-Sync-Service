@@ -1,14 +1,15 @@
-# Notion to GitHub Sync Service
+# CyberSec-Toolkit-Sync-Service
 
-A Node.js service that automatically syncs data from a Notion database to a GitHub repository. It fetches data from Notion, converts it to CSV and Markdown files, and pushes them to GitHub with proper version control.
+A Node.js service that automatically syncs cybersecurity tools and commands data from a Notion database to a GitHub repository. It fetches data from Notion, converts it to CSV and Markdown files, and pushes them to GitHub with proper version control for cybersecurity documentation.
 
 ## 🚀 Features
 
 - **Automatic Sync**: Periodically syncs data from Notion to GitHub
-- **Multiple Formats**: Generates CSV and Markdown files
-- **Error Handling**: Robust error handling and retry mechanisms
+- **Multiple Formats**: Generates CSV and Markdown files for cybersecurity tools
+- **Error Handling**: Robust error handling and retry mechanisms with fast-forward conflict resolution
 - **Logging**: Comprehensive logging with Winston
 - **Docker Support**: Fully containerized with Docker and Docker Compose
+- **Cleanup Options**: Automatically remove old files or files matching specific patterns
 
 ## 📋 Prerequisites
 
@@ -16,7 +17,7 @@ A Node.js service that automatically syncs data from a Notion database to a GitH
 - Docker (optional)
 - Notion API key
 - GitHub Personal Access Token
-- Notion database with specific properties
+- Notion database with cybersecurity tools and commands
 
 ## 🛠️ Installation
 
@@ -68,7 +69,7 @@ NOTION_DATABASE_ID=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 # GitHub Configuration
 GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 GITHUB_REPO_OWNER=santic161
-GITHUB_REPO_NAME=Active-Directory-CheatSheet
+GITHUB_REPO_NAME=CyberSec-Toolkit
 GITHUB_BRANCH=main
 
 # Sync Configuration
@@ -84,19 +85,19 @@ LOG_FILE_PATH=./logs/sync-service.log
 
 ### Notion Database Setup
 
-Your Notion database should have the following properties:
+Your Notion database should have the following properties for cybersecurity tools documentation:
 
-- **Command** (Title): The command name
-- **Cmd** (Rich Text): The actual command
-- **Page** (URL): Link to documentation
-- **Tags** (Multi-select): Tags for categorization
-- **Description** (Rich Text): Optional description
-- **Category** (Select): Optional category
-- **Priority** (Select): Optional priority
+- **Command** (Title): The command name or tool name
+- **Cmd** (Rich Text): The actual command or tool usage
+- **Page** (URL): Link to official documentation or resource
+- **Tags** (Multi-select): Tags for categorization (e.g., recon, exploitation, post-exploitation)
+- **Description** (Rich Text): Detailed description of the tool or command
+- **Category** (Select): Category (e.g., Active Directory, Network Scanning, Privilege Escalation)
+- **Priority** (Select): Priority level (High, Medium, Low)
 
 ### GitHub Repository Setup
 
-1. Create a GitHub repository
+1. Create a GitHub repository named `CyberSec-Toolkit`
 2. Generate a Personal Access Token with `repo` permissions
 3. Ensure the repository has the target branch (`main` by default)
 
@@ -129,18 +130,38 @@ docker-compose logs -f
 docker-compose down
 ```
 
+## 🧪 Testing
+
+### Connection Test
+
+```bash
+# Test connections to Notion and GitHub APIs
+npm run test:connection
+```
+
+### Dry Run
+
+```bash
+# Perform a dry run without uploading files
+npm run dry-run
+```
+
 ## 📁 Generated Files
 
-The service generates the following files in your GitHub repository:
+The service generates the following files in your GitHub repository under the `docs/` folder:
 
 ### CSV File
-- **Location**: `docs/Tools CMD Database [hash].csv`
-- **Content**: All commands in CSV format with columns: Command, Cmd, Page, Tags
+- **Location**: `docs/Tools CMD Database [timestamp][hash].csv`
+- **Content**: All cybersecurity tools and commands in CSV format with columns: Command, Cmd, Page, Tags, Description, Category, Priority
 
 ### Markdown Files
-- **Location**: `docs/[Command Name] [hash].md`
-- **Content**: Individual documentation files for each command
+- **Location**: `docs/[Command Name] [timestamp][hash].md`
+- **Content**: Individual documentation files for each cybersecurity tool or command
 - **Template**: Uses `templates/markdown-template.md`
+
+### Index File (Future Implementation)
+- **Location**: `docs/index.json`
+- **Content**: JSON index of all tools for easy searching and navigation
 
 ## 🔧 API Reference
 
@@ -154,8 +175,10 @@ The service generates the following files in your GitHub repository:
 
 #### GitHubService
 - `uploadFile(filePath, content, commitMessage)`: Upload a single file
-- `uploadMultipleFiles(files, commitMessage)`: Upload multiple files in one commit
+- `uploadMultipleFiles(files, commitMessage)`: Upload multiple files in one commit with fast-forward conflict resolution
 - `deleteFile(filePath, commitMessage)`: Delete a file
+- `deleteMultipleFiles(filePaths, commitMessage)`: Delete multiple files in one commit with fast-forward conflict resolution
+- `cleanupDocsFolder(keepFiles, patterns)`: Clean up old files based on patterns or keep list
 - `testConnection()`: Test connection to GitHub API
 
 #### DataProcessor
@@ -164,9 +187,20 @@ The service generates the following files in your GitHub repository:
 - `processRecords(records)`: Process all records and generate files
 
 #### SyncManager
-- `sync()`: Perform a complete sync operation
+- `sync(options)`: Perform a complete sync operation with optional cleanup
+- `syncWithCleanup(patterns)`: Sync with specific cleanup patterns
+- `syncWithoutCleanup()`: Sync without cleanup (preserve existing files)
+- `cleanupOnly(patterns)`: Clean up only without syncing new data
 - `dryRun()`: Test sync without uploading files
 - `getSyncStatus()`: Get sync status and statistics
+
+## 🧹 Cleanup Options
+
+The service can automatically clean up old files to prevent repository bloat:
+
+1. **Pattern-based cleanup**: Remove files matching specific patterns (e.g., `*.csv`, `data-*.md`)
+2. **Retention-based cleanup**: Keep only the newest files and remove older versions
+3. **Selective cleanup**: Remove all files except specified ones
 
 ## 📊 Monitoring
 
@@ -185,6 +219,7 @@ The service tracks:
 - Failed syncs
 - Last sync time
 - Records processed
+- Files uploaded/deleted
 
 ## 🐛 Troubleshooting
 
@@ -200,12 +235,16 @@ The service tracks:
    - Check repository name and owner
    - Ensure token hasn't expired
 
-3. **No Records Found**
+3. **Fast-forward Conflicts** (Fixed)
+   - The service now automatically retries with updated branch references
+   - No manual intervention required for this common Git issue
+
+4. **No Records Found**
    - Verify database has data
    - Check property names match expected format
    - Review Notion database structure
 
-4. **File Upload Failed**
+5. **File Upload Failed**
    - Check GitHub repository permissions
    - Verify branch exists
    - Check file path permissions
@@ -215,20 +254,6 @@ The service tracks:
 Enable debug logging:
 ```bash
 LOG_LEVEL=debug npm start
-```
-
-### Dry Run
-
-Test without uploading:
-```bash
-# Add dry run functionality to your script
-node -e "
-import('./src/services/syncManager.js').then(async ({ SyncManager }) => {
-  const manager = new SyncManager(notionService, githubService, dataProcessor);
-  const result = await manager.dryRun();
-  console.log(JSON.stringify(result, null, 2));
-});
-"
 ```
 
 ## 🔒 Security
@@ -242,6 +267,11 @@ import('./src/services/syncManager.js').then(async ({ SyncManager }) => {
 - Service runs in isolated container
 - No external ports exposed by default
 
+### Credential Security
+- All credentials stored in environment variables
+- No credentials in source code
+- Token permissions limited to required scope only
+
 ## 📝 Development
 
 ### Project Structure
@@ -252,7 +282,7 @@ sync-service/
 │   ├── index.js              # Main application entry point
 │   ├── services/
 │   │   ├── notion.js         # Notion API service
-│   │   ├── github.js         # GitHub API service
+│   │   ├── github.js         # GitHub API service with fast-forward conflict resolution
 │   │   ├── dataProcessor.js  # Data processing service
 │   │   └── syncManager.js    # Sync orchestration
 │   └── utils/
@@ -260,6 +290,9 @@ sync-service/
 ├── templates/
 │   └── markdown-template.md  # Markdown template
 ├── logs/                     # Log files (created at runtime)
+├── scripts/
+│   ├── setup.sh             # Setup script
+│   └── test-connection.js   # Connection testing script
 ├── Dockerfile               # Docker configuration
 ├── docker-compose.yml      # Docker Compose configuration
 ├── package.json            # Node.js dependencies
@@ -285,27 +318,18 @@ npm run lint
 
 # Test Docker build
 npm run docker:build
+
+# Test connections
+npm run test:connection
+
+# Dry run
+npm run dry-run
 ```
 
 ## 📄 License
 
 MIT License - see LICENSE file for details
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
-
-## 📞 Support
-
-For issues and questions:
-- Create an issue in the GitHub repository
-- Check the logs for error details
-- Review the troubleshooting section
-
 ---
 
-**Note**: This service is designed to run continuously and automatically sync data. Monitor the logs and set up alerts for production deployments.
+**Note**: This service is designed to run continuously and automatically sync cybersecurity documentation. Monitor the logs and set up alerts for production deployments.

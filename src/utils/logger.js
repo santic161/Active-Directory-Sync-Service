@@ -45,7 +45,7 @@ export const logger = winston.createLogger({
   level: process.env.LOG_LEVEL || 'info',
   format: logFormat,
   defaultMeta: {
-    service: 'notion-github-sync',
+    service: 'cybersec-toolkit-sync',
     version: '1.0.0',
   },
   transports: [
